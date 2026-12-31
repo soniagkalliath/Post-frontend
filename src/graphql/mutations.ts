@@ -2,18 +2,7 @@ import { gql } from '@apollo/client'
 import type { TypedDocumentNode } from
   '@graphql-typed-document-node/core'
 
-interface LikePostResponse {
-  updatePost: {
-    __typename: 'Post'
-    id: string
-    likeCount: number
-  }
-}
-
-interface LikePostVariables {
-  id: string
-  likeCount: number
-}
+import type { LikePostResponse,LikePostVariables } from "../types/post.types";
 
 export const LIKE_POST: TypedDocumentNode<
   LikePostResponse,

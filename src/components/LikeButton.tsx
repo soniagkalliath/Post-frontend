@@ -1,5 +1,7 @@
-import { useMutation } from '@apollo/client/react'
-import { LIKE_POST } from '../graphql/mutations'
+import { useState } from 'react'
+
+import { postService } from
+  '../services/postService'
 
 interface LikeButtonProps {
   id: string
@@ -11,51 +13,69 @@ export function LikeButton({
   likeCount,
 }: LikeButtonProps) {
 
-  const [likePost, { loading, error }] =
-    useMutation(LIKE_POST)
+  const [count, setCount] =
+    useState(likeCount)
+
+  const [loading, setLoading] =
+    useState(false)
+
+  const [error, setError] =
+    useState('')
 
   const handleLike = async () => {
-    const newCount = likeCount + 1
+
+    const previousCount = count
+
+    const newCount = count + 1
 
     try {
-      await likePost({
-        variables: {
+
+      setLoading(true)
+      setError('')
+
+      // Optimistic UI update
+      setCount(newCount)
+
+      // API call through service
+      const result =
+        await postService.likePost(
           id,
-          likeCount: newCount,
-        },
+          newCount
+        )
 
-        optimisticResponse: {
-          updatePost: {
-            __typename: 'Post',
-            id,
-            likeCount: newCount,
-          },
-        },
-      })
+      // Actual server response
+      setCount(result.likeCount)
 
-    } catch (err) {
-  console.error('Like failed:', err)
+    } catch  {
 
-  if (err instanceof Error) {
-    alert(err.message)
-  }
-}
+      // Rollback
+      setCount(previousCount)
+
+      setError('Failed to update like')
+
+    } finally {
+
+      setLoading(false)
+
+    }
   }
 
   return (
     <div>
+
       <button
         onClick={handleLike}
         disabled={loading}
       >
-        Like ({likeCount})
+        Like ({count})
       </button>
 
-     {error && (
-  <p style={{ color: 'red' }}>
-    {error.message}
-  </p>
-)}
+      {error && (
+        <p style={{ color: 'red' }}>
+          {error}
+        </p>
+      )}
+
     </div>
   )
 }
